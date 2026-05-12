@@ -1,0 +1,172 @@
+<div class="space-y-4">
+
+  <!-- Page header -->
+  <div class="flex items-center justify-between">
+    <div>
+      <h1 class="text-lg font-semibold text-tt-navy">Reconciliation</h1>
+      <p class="text-xs text-gray-400 mt-0.5">
+        On-chain vs off-chain balance comparison — real-time diff detection
+      </p>
+    </div>
+    <div class="flex items-center gap-2">
+      <div class="flex items-center gap-1.5 text-xs text-emerald-600
+                  bg-emerald-50 px-3 py-1.5 rounded-full font-medium">
+        <div class="w-1.5 h-1.5 rounded-full bg-emerald-500 animate-pulse"></div>
+        Auto-reconciling
+      </div>
+      <button class="flex items-center gap-1.5 text-xs font-medium
+                     text-tt-navy border border-tt-border bg-white
+                     px-3 py-1.5 rounded-lg hover:bg-tt-gray
+                     transition-colors duration-150">
+        ↓ Export report
+      </button>
+    </div>
+  </div>
+
+  <!-- Stat cards -->
+  <div class="grid grid-cols-4 gap-3">
+    <div class="bg-white rounded-xl border border-tt-border p-4">
+      <p class="text-xs text-gray-400 mb-1">Assets checked</p>
+      <p class="text-2xl font-semibold text-tt-navy">{{ entries.length }}</p>
+      <p class="text-xs text-gray-400 mt-1">as of 09:14 AM</p>
+    </div>
+    <div class="bg-white rounded-xl border border-tt-border p-4">
+      <p class="text-xs text-gray-400 mb-1">Perfect matches</p>
+      <p class="text-2xl font-semibold text-emerald-600">{{ matchedCount }}</p>
+      <p class="text-xs text-emerald-500 mt-1">100% reconciled</p>
+    </div>
+    <div class="bg-white rounded-xl border border-tt-border p-4">
+      <p class="text-xs text-gray-400 mb-1">Open diffs</p>
+      <p class="text-2xl font-semibold text-red-600">{{ openDiffs }}</p>
+      <p class="text-xs text-red-400 mt-1">review required</p>
+    </div>
+    <div class="bg-white rounded-xl border border-tt-border p-4">
+      <p class="text-xs text-gray-400 mb-1">Total delta value</p>
+      <p class="text-2xl font-semibold text-amber-600">
+        ${{ (totalDelta).toLocaleString() }}
+      </p>
+      <p class="text-xs text-gray-400 mt-1">pending confirmation</p>
+    </div>
+  </div>
+
+  <!-- Reconciliation table -->
+  <div class="bg-white rounded-xl border border-tt-border overflow-hidden">
+
+    <!-- Header + filters -->
+    <div class="flex items-center justify-between px-4 py-3
+                border-b border-tt-border">
+      <span class="text-sm font-medium text-tt-navy">
+        On-chain vs off-chain reconciliation
+      </span>
+      <div class="flex gap-1.5">
+        @for (filter of filters; track filter) {
+          <button
+            (click)="setFilter(filter)"
+            [class]="activeFilter() === filter
+              ? 'px-3 py-1 rounded-full text-xs font-medium bg-tt-navy text-white'
+              : 'px-3 py-1 rounded-full text-xs font-medium bg-gray-100 text-gray-600 hover:bg-tt-gray'">
+            {{ filter }}
+          </button>
+        }
+      </div>
+    </div>
+
+    <!-- Column headers -->
+    <div class="grid grid-cols-12 gap-2 px-4 py-2.5 bg-tt-gray
+                border-b border-tt-border text-xs font-medium
+                text-gray-400 uppercase tracking-wider">
+      <div class="col-span-3">Asset</div>
+      <div class="col-span-1">Standard</div>
+      <div class="col-span-2 text-right">Off-chain</div>
+      <div class="col-span-2 text-right">On-chain</div>
+      <div class="col-span-1 text-right">Delta</div>
+      <div class="col-span-1">Custodian</div>
+      <div class="col-span-1">Checked</div>
+      <div class="col-span-1">Status</div>
+    </div>
+
+    <!-- Rows -->
+    <div class="divide-y divide-tt-border">
+      @for (entry of filteredEntries(); track entry.id) {
+        <div [class]="'grid grid-cols-12 gap-2 px-4 py-3 items-center text-xs '
+                      + statusConfig(entry.status).row">
+
+          <!-- Asset -->
+          <div class="col-span-3">
+            <p class="font-medium text-tt-navy">{{ entry.asset }}</p>
+          </div>
+
+          <!-- Standard -->
+          <div class="col-span-1">
+            <span [class]="entry.standard === 'ERC-1400'
+              ? 'bg-tt-navy text-white text-xs px-1.5 py-0.5 rounded-full'
+              : 'bg-tt-goldfaint text-tt-navy border border-tt-gold text-xs px-1.5 py-0.5 rounded-full'">
+              {{ entry.standard }}
+            </span>
+          </div>
+
+          <!-- Off-chain -->
+          <div class="col-span-2 text-right font-mono text-gray-600">
+            {{ formatTokens(entry.offChain) }}
+          </div>
+
+          <!-- On-chain -->
+          <div class="col-span-2 text-right font-mono text-gray-600">
+            {{ formatTokens(entry.onChain) }}
+          </div>
+
+          <!-- Delta -->
+          <div [class]="'col-span-1 text-right font-mono '
+                        + deltaClass(delta(entry))">
+            {{ formatDelta(delta(entry)) }}
+          </div>
+
+          <!-- Custodian -->
+          <div class="col-span-1 text-gray-500">
+            {{ entry.custodian }}
+          </div>
+
+          <!-- Last checked -->
+          <div class="col-span-1 text-gray-400 font-mono">
+            {{ entry.lastChecked }}
+          </div>
+
+          <!-- Status badge -->
+          <div class="col-span-1">
+            <span [class]="'px-2 py-0.5 rounded-full font-medium text-xs '
+                           + statusConfig(entry.status).badge">
+              {{ statusConfig(entry.status).label }}
+            </span>
+          </div>
+
+        </div>
+      }
+
+      @if (filteredEntries().length === 0) {
+        <div class="px-4 py-8 text-center text-xs text-gray-400">
+          No entries match this filter
+        </div>
+      }
+    </div>
+
+    <!-- Footer totals -->
+    <div class="grid grid-cols-12 gap-2 px-4 py-3 bg-tt-gray
+                border-t border-tt-border text-xs font-semibold">
+      <div class="col-span-3 text-tt-navy">Totals</div>
+      <div class="col-span-1"></div>
+      <div class="col-span-2 text-right font-mono text-tt-navy">
+        {{ formatTokens(totalOffChain) }}
+      </div>
+      <div class="col-span-2 text-right font-mono text-tt-navy">
+        {{ formatTokens(totalOnChain) }}
+      </div>
+      <div [class]="'col-span-1 text-right font-mono '
+                    + deltaClass(totalDelta)">
+        {{ formatDelta(totalDelta) }}
+      </div>
+      <div class="col-span-3"></div>
+    </div>
+
+  </div>
+
+</div>

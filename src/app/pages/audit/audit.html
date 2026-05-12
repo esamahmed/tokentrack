@@ -1,0 +1,115 @@
+<div class="space-y-4">
+
+  <!-- Page header -->
+  <div class="flex items-center justify-between">
+    <div>
+      <h1 class="text-lg font-semibold text-tt-navy">Audit Trail</h1>
+      <p class="text-xs text-gray-400 mt-0.5">
+        Immutable event log — tamper-evident, exportable
+      </p>
+    </div>
+    <button class="flex items-center gap-1.5 text-xs font-medium
+                   text-tt-navy border border-tt-border bg-white
+                   px-3 py-1.5 rounded-lg hover:bg-tt-gray
+                   transition-colors duration-150">
+      ↓ Export CSV
+    </button>
+  </div>
+
+  <!-- Filters + search -->
+  <div class="flex items-center justify-between gap-3">
+
+    <!-- Category filters -->
+    <div class="flex gap-1.5">
+      @for (cat of categories; track cat) {
+        <button
+          (click)="setCategory(cat)"
+          [class]="activeCategory() === cat
+            ? 'px-3 py-1 rounded-full text-xs font-medium bg-tt-navy text-white'
+            : 'px-3 py-1 rounded-full text-xs font-medium bg-white border border-tt-border text-gray-600 hover:bg-tt-gray'">
+          {{ cat }}
+        </button>
+      }
+    </div>
+
+    <!-- Search -->
+    <input
+      type="text"
+      placeholder="Search events, hashes, actors..."
+      (input)="searchTerm.set($any($event.target).value)"
+      class="text-xs border border-tt-border rounded-lg px-3 py-1.5
+             text-gray-600 placeholder-gray-300 bg-white
+             focus:outline-none focus:border-tt-gold w-64">
+  </div>
+
+  <!-- Audit table -->
+  <div class="bg-white rounded-xl border border-tt-border overflow-hidden">
+
+    <div class="px-4 py-3 border-b border-tt-border flex items-center justify-between">
+      <span class="text-sm font-medium text-tt-navy">Event log</span>
+      <span class="text-xs text-gray-400">
+        {{ filteredEntries().length }} entries
+      </span>
+    </div>
+
+    <!-- Column headers -->
+    <div class="grid grid-cols-12 gap-3 px-4 py-2.5 bg-tt-gray
+                border-b border-tt-border text-xs font-medium
+                text-gray-400 uppercase tracking-wider">
+      <div class="col-span-1">Time</div>
+      <div class="col-span-2">Actor</div>
+      <div class="col-span-1">Category</div>
+      <div class="col-span-6">Event</div>
+      <div class="col-span-2">Tx hash</div>
+    </div>
+
+    <!-- Entries -->
+    <div class="divide-y divide-tt-border">
+      @for (entry of filteredEntries(); track entry.id) {
+        <div class="grid grid-cols-12 gap-3 px-4 py-3 items-center
+                    hover:bg-tt-gray transition-colors duration-100">
+
+          <!-- Timestamp -->
+          <div class="col-span-1 font-mono text-xs text-gray-400">
+            {{ entry.timestamp }}
+          </div>
+
+          <!-- Actor badge -->
+          <div class="col-span-2">
+            <span [class]="'text-xs px-2 py-0.5 rounded-full font-medium '
+                           + actorClass(entry.actorType)">
+              {{ entry.actor }}
+            </span>
+          </div>
+
+          <!-- Category badge -->
+          <div class="col-span-1">
+            <span [class]="'text-xs px-2 py-0.5 rounded-full font-medium '
+                           + categoryClass(entry.category)">
+              {{ entry.category }}
+            </span>
+          </div>
+
+          <!-- Event description -->
+          <div class="col-span-6 text-xs text-gray-700">
+            {{ entry.event }}
+          </div>
+
+          <!-- Tx hash -->
+          <div class="col-span-2 font-mono text-xs text-tt-navylight truncate">
+            {{ entry.txHash }}
+          </div>
+
+        </div>
+      }
+
+      @if (filteredEntries().length === 0) {
+        <div class="px-4 py-8 text-center text-xs text-gray-400">
+          No entries match your search
+        </div>
+      }
+    </div>
+
+  </div>
+
+</div>

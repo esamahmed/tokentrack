@@ -1,0 +1,40 @@
+<aside class="w-52 bg-white border-r border-tt-border flex flex-col shrink-0">
+
+  <div class="px-4 pt-5 pb-2">
+    <p class="text-xs font-medium text-gray-400 uppercase tracking-widest mb-1">
+      Monitor
+    </p>
+  </div>
+
+  <nav class="flex flex-col gap-0.5 px-2">
+    @for (item of navItems; track item.route) {
+      <a [routerLink]="item.route"
+         routerLinkActive="bg-tt-goldfaint text-tt-navy font-semibold border-l-2 border-tt-gold"
+         class="flex items-center gap-3 px-3 py-2.5 rounded-lg text-sm text-gray-600 hover:bg-tt-gray hover:text-tt-navy transition-colors duration-150 relative border-l-2 border-transparent">
+
+        <span class="text-base">{{ item.icon }}</span>
+        <span>{{ item.label }}</span>
+
+        @if (item.badge && alertService.unreadCount() > 0) {
+          <span class="ml-auto bg-red-100 text-red-700 text-xs font-medium px-1.5 py-0.5 rounded-full">
+            {{ alertService.unreadCount() }}
+          </span>
+        }
+
+      </a>
+    }
+  </nav>
+
+  <div class="mt-auto px-4 pb-5 pt-3 border-t border-tt-border">
+    <p class="text-xs font-medium text-gray-400 uppercase tracking-widest mb-2">System</p>
+    <div class="flex items-center gap-2 text-xs text-gray-500 px-1">
+      <div class="w-1.5 h-1.5 rounded-full bg-emerald-400"></div>
+      All systems operational
+    </div>
+    <div class="mt-3 pt-3 border-t border-tt-border">
+      <p class="text-xs text-tt-navy font-semibold opacity-40 tracking-wider uppercase">TokenTrack</p>
+      <p class="text-xs text-gray-400">Digital Assets Division</p>
+    </div>
+  </div>
+
+</aside>s

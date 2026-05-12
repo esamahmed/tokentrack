@@ -1,1 +1,21 @@
-/* You can add global styles to this file, and also import other style files */
+@import "tailwindcss";
+@import "tailwindcss";
+
+@theme {
+  --color-tt-navy:      #1a2b5f;
+  --color-tt-navylight: #2d4a9e;
+  --color-tt-navydark:  #111d3f;
+  --color-tt-gold:      #c8972b;
+  --color-tt-goldlight: #f0c050;
+  --color-tt-goldfaint: #fdf6e3;
+  --color-tt-gray:      #f5f6f8;
+  --color-tt-border:    #e2e5ed;
+}
+
+@layer base {
+  body {
+    font-family: 'Inter', system-ui, sans-serif;
+    background-color: #f5f6f8;
+    color: #1a2b5f;
+  }
+}
