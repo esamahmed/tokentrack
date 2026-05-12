@@ -1,0 +1,4 @@
+# Tell GitHub this is a TypeScript/Angular project
+*.html linguist-detectable=false
+*.css linguist-detectable=false
+src/app/**/*.html linguist-documentation=true
